@@ -1,0 +1,10 @@
+{
+  "description": "Découvrez les services, réalisations et technologies de TIEKO INFORMATIQUE, puis contactez le studio pour créer des solutions web adaptées à votre activité.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
