@@ -2018,3 +2018,36 @@
     transform: none;
   }
 }
+.form-error {
+  color: #dc2626;
+}
+
+.button-submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Navigation Links */
+.nav-links a {
+  position: relative;
+  transition: color 0.3s ease;
+}
+
+.nav-links a.active {
+  color: #41B883;
+}
+
+.nav-links a.active::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -8px;
+  width: 100%;
+  height: 2px;
+  background: #41B883;
+  border-radius: 2px;
+}
+
+.mobile-menu a.active {
+  color: #41B883;
+}

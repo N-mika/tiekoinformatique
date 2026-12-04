@@ -1,19 +1,58 @@
+
 import { services } from "@/data";
-import { CheckCircle2, Send } from "lucide-react";
+import { CheckCircle2, Send, AlertCircle } from "lucide-react";
 import { FormEvent, useState } from "react";
 
-const ContactForm = ()=> {
-  const [submitted, setSubmitted] = useState(false);
+const FORMSPREE_URL = "https://formspree.io/f/xeakjdbw";
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+const ContactForm = () => {
+  const [submitted, setSubmitted] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+
     const form = event.currentTarget;
+
     if (!form.checkValidity()) {
       form.reportValidity();
-      console.log(form);
       return;
     }
-    setSubmitted(true);
+
+    setLoading(true);
+    setError("");
+    setSubmitted(false);
+
+    try {
+      const response = await fetch(FORMSPREE_URL, {
+        method: "POST",
+        body: new FormData(form),
+        headers: {
+          Accept: "application/json",
+        },
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          result.errors?.map((item: { message: string }) => item.message).join(", ") ||
+          "Une erreur est survenue lors de l'envoi."
+        );
+      }
+
+      setSubmitted(true);
+      form.reset();
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Impossible d'envoyer votre demande. Veuillez réessayer."
+      );
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -21,13 +60,26 @@ const ContactForm = ()=> {
       <div className="field-grid">
         <label>
           <span>Nom complet</span>
-          <input name="name" type="text" placeholder="Votre nom" required minLength={2} />
+          <input
+            name="name"
+            type="text"
+            placeholder="Votre nom"
+            required
+            minLength={2}
+          />
         </label>
+
         <label>
           <span>Adresse e-mail</span>
-          <input name="email" type="email" placeholder="nom@entreprise.com" required />
+          <input
+            name="email"
+            type="email"
+            placeholder="nom@entreprise.com"
+            required
+          />
         </label>
       </div>
+
       <label>
         <span>Sujet du projet</span>
         <input
@@ -38,6 +90,7 @@ const ContactForm = ()=> {
           minLength={5}
         />
       </label>
+
       <div className="field-grid">
         <label>
           <span>Type de service</span>
@@ -46,10 +99,13 @@ const ContactForm = ()=> {
               Sélectionnez un service
             </option>
             {services.map((service) => (
-              <option key={service.title}>{service.title}</option>
+              <option key={service.title} value={service.title}>
+                {service.title}
+              </option>
             ))}
           </select>
         </label>
+
         <label>
           <span>Budget estimatif</span>
           <select name="budget" defaultValue="" required>
@@ -63,6 +119,7 @@ const ContactForm = ()=> {
           </select>
         </label>
       </div>
+
       <label>
         <span>Description du projet</span>
         <textarea
@@ -73,23 +130,39 @@ const ContactForm = ()=> {
           minLength={20}
         />
       </label>
+
       {submitted && (
         <div className="form-notice" role="status">
           <CheckCircle2 size={20} />
           <span>
-            Votre demande est prête. L’envoi n’est pas encore activé : utilisez nos coordonnées
-            directes ou configurez une adresse de réception.
+            Votre demande a été envoyée avec succès !
+            Nous vous contacterons prochainement.
           </span>
         </div>
       )}
-      <button className="button button-submit" type="submit">
-        Envoyer ma demande <Send size={17} />
+
+      {error && (
+        <div className="form-notice form-error" role="alert">
+          <AlertCircle size={20} />
+          <span>{error}</span>
+        </div>
+      )}
+
+      <button
+        className="button button-submit"
+        type="submit"
+        disabled={loading}
+      >
+        {loading ? "Envoi en cours..." : "Envoyer ma demande"}
+        <Send size={17} />
       </button>
+
       <small className="form-note">
-        Les champs marqués sont obligatoires. Aucune donnée n’est envoyée sans service de réception
-        configuré.
+        Tous les champs sont obligatoires. Vos informations seront
+        utilisées uniquement pour traiter votre demande.
       </small>
     </form>
   );
-}
+};
+
 export default ContactForm;
